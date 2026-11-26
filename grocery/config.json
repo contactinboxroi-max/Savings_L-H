@@ -5,63 +5,32 @@
       "label": "שופרסל דיל יקנעם",
       "source": "lib",
       "scraper": "SHUFERSAL",
-      "store_id": 141
+      "store_id": 141,
+      "local": true
     },
     {
       "key": "stopmarket_yokneam",
       "label": "סטופמרקט יקנעם",
       "source": "cerberus",
       "user": "Stop_Market",
-      "store_id": 11
-    },
-    {
-      "key": "ramilevy_checkpost",
-      "label": "רמי לוי צ׳ק פוסט חיפה",
-      "source": "cerberus",
-      "user": "RamiLevi",
-      "store_id": 57
+      "store_id": 11,
+      "local": true
     },
     {
       "key": "ramilevy_migdal",
       "label": "רמי לוי מגדל העמק",
       "source": "cerberus",
       "user": "RamiLevi",
-      "store_id": 66
-    },
-    {
-      "key": "ramilevy_nesher",
-      "label": "רמי לוי נשר",
-      "source": "cerberus",
-      "user": "RamiLevi",
-      "store_id": 15
+      "store_id": 66,
+      "local": false
     },
     {
       "key": "osherad_migdal",
       "label": "אושר עד מגדל העמק",
       "source": "cerberus",
       "user": "osherad",
-      "store_id": 1
-    },
-    {
-      "key": "osherad_haifa",
-      "label": "אושר עד חיפה בר יהודה",
-      "source": "cerberus",
-      "user": "osherad",
-      "store_id": 30
-    },
-    {
-      "key": "yohananof_afula",
-      "label": "יוחננוף עפולה",
-      "source": "cerberus",
-      "user": "yohananof",
-      "store_id": 37
-    },
-    {
-      "key": "kingstore_basmat",
-      "label": "קינג סטור בסמת טבעון",
-      "source": "lib",
-      "scraper": "KING_STORE",
-      "store_id": 27
+      "store_id": 1,
+      "local": false
     }
   ],
   "basket": [
@@ -143,5 +112,27 @@
       ],
       "freq": "occasional"
     }
+  ],
+  "min_suggest_pct": 25,
+  "watch": [
+    "טונה",
+    "קפה נמס|נסקפה|טסטרס",
+    "^אורז|אורז (פרסי|יסמין|בסמטי|עגול)",
+    "בורגול",
+    "פסטה|ספגטי|פתיתים",
+    "חזה עוף|פילה עוף|שניצל",
+    "בשר טחון|טחון בקר",
+    "דנונה|פרו ",
+    "יוגורט",
+    "^חלב|חלב (טרי|3%|1%)",
+    "לחם|לחמני",
+    "פתי ?בר",
+    "שקדי מרק",
+    "קוטג",
+    "ביצים",
+    "שמן (קנולה|זית|חמניות)",
+    "נייר טואלט|מגבות נייר",
+    "כביסה",
+    "סבון כלים|נוזל כלים"
   ]
 }

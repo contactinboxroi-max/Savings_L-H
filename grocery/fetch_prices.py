@@ -49,20 +49,23 @@ def fetch_cerberus(user, store_id, out_dir, kind="PriceFull"):
     return path
 
 
-def fetch_lib(scraper, store_id, out_dir):
+LIB_TYPES = {"PriceFull": "PRICE_FULL_FILE", "PromoFull": "PROMO_FULL_FILE"}
+
+
+def fetch_lib(scraper, store_id, out_dir, kind="PriceFull"):
     from il_supermarket_scarper.scrappers_factory import ScraperFactory
     from il_supermarket_scarper.utils.file_output import DiskFileOutput
 
     async def run():
         s = ScraperFactory[scraper].value(file_output=DiskFileOutput(out_dir))
         got = []
-        async for r in s.scrape(limit=1, files_types=["PRICE_FULL_FILE"], store_id=store_id):
+        async for r in s.scrape(limit=1, files_types=[LIB_TYPES[kind]], store_id=store_id):
             got.append(getattr(r, "file_name", str(r)))
         return got
 
     got = asyncio.run(run())
     if not got:
-        raise RuntimeError(f"no price file for {scraper} store {store_id}")
+        raise RuntimeError(f"no {kind} file for {scraper} store {store_id}")
     return got[0]
 
 
@@ -78,15 +81,16 @@ def main():
         out = os.path.join(RAW, st["key"])
         shutil.rmtree(out, ignore_errors=True)
         os.makedirs(out)
-        try:
-            if st["source"] == "cerberus":
-                f = fetch_cerberus(st["user"], st["store_id"], out)
-            else:
-                f = fetch_lib(st["scraper"], st["store_id"], out)
-            print(f"OK   {st['label']}: {os.path.basename(f)}")
-        except Exception as e:  # keep going; one chain being down shouldn't stop the rest
-            failed += 1
-            print(f"FAIL {st['label']}: {e}", file=sys.stderr)
+        for kind in ("PriceFull", "PromoFull"):
+            try:
+                if st["source"] == "cerberus":
+                    f = fetch_cerberus(st["user"], st["store_id"], out, kind)
+                else:
+                    f = fetch_lib(st["scraper"], st["store_id"], out, kind)
+                print(f"OK   {st['label']} {kind}: {os.path.basename(f)}")
+            except Exception as e:  # keep going; one chain being down shouldn't stop the rest
+                failed += 1
+                print(f"FAIL {st['label']} {kind}: {e}", file=sys.stderr)
     sys.exit(1 if failed else 0)
 
 

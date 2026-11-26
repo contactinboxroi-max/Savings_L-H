@@ -42,5 +42,6 @@ def load_store(key):
             code = g.get("itemcode")
             if code and price > 0:
                 items[code] = {"name": g.get("itemname", ""), "price": price,
+                               "weighted": g.get("bisweighted") in ("1", "true"),
                                "updated": g.get("priceupdatedate", "")}
     return items
