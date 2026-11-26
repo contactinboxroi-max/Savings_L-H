@@ -1,0 +1,24 @@
+{
+  "stores": [
+    {"key": "shufersal_yokneam", "label": "שופרסל דיל יקנעם", "source": "lib", "scraper": "SHUFERSAL", "store_id": 141},
+    {"key": "stopmarket_yokneam", "label": "סטופמרקט יקנעם", "source": "cerberus", "user": "Stop_Market", "store_id": 11},
+    {"key": "ramilevy_migdal", "label": "רמי לוי מגדל העמק", "source": "cerberus", "user": "RamiLevi", "store_id": 66},
+    {"key": "ramilevy_nesher", "label": "רמי לוי נשר", "source": "cerberus", "user": "RamiLevi", "store_id": 15},
+    {"key": "osherad_migdal", "label": "אושר עד מגדל העמק", "source": "cerberus", "user": "osherad", "store_id": 1},
+    {"key": "yohananof_afula", "label": "יוחננוף עפולה", "source": "cerberus", "user": "yohananof", "store_id": 37},
+    {"key": "kingstore_basmat", "label": "קינג סטור בסמת טבעון", "source": "lib", "scraper": "KING_STORE", "store_id": 27}
+  ],
+  "basket": [
+    {"name": "סלים דליס מצופה שוקולד 6 יח׳", "barcodes": ["8423207206488"], "freq": "weekly"},
+    {"name": "חלב 3% תנובה 1 ל׳", "barcodes": ["7290004131074"], "freq": "weekly"},
+    {"name": "דנונה PRO מעדן שוקולד", "barcodes": ["7290110558703"], "freq": "weekly"},
+    {"name": "דנונה PRO יוגורט 20 גר׳ חלבון", "barcodes": ["7290110565527"], "freq": "weekly"},
+    {"name": "לחם כוסמין קל 600 גר׳", "barcodes": ["7290001598399", "7290013185914"], "freq": "weekly"},
+    {"name": "טונה סטארקיסט בשמן 4×160", "barcodes": ["7290005287206"], "freq": "weekly"},
+    {"name": "אורז פרסי סוגת 1 ק״ג", "barcodes": ["7290000211442"], "freq": "weekly"},
+    {"name": "טסטרס צ׳ויס 200 גר׳", "barcodes": ["7290000072753"], "freq": "weekly"},
+    {"name": "פתי בר אסם 500 גר׳", "barcodes": ["7290000074184"], "freq": "occasional"},
+    {"name": "שקדי מרק אסם 400 גר׳", "barcodes": ["7290000063140"], "freq": "occasional"},
+    {"name": "בורגול סוגת 1 ק״ג", "barcodes": ["7290100700419"], "freq": "occasional"}
+  ]
+}

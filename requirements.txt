@@ -1,0 +1,2 @@
+requests
+il-supermarket-scraper

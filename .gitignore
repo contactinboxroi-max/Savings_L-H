@@ -1,0 +1,14 @@
+# downloaded price files
+grocery/raw/
+# personal financial data never goes into git
+private/
+*.csv
+*.xlsx
+*.pdf
+*.db
+# python
+__pycache__/
+.venv/
+venv/
+status/
+logging.log
