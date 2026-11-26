@@ -3,8 +3,7 @@
     {
       "key": "shufersal_yokneam",
       "label": "שופרסל דיל יקנעם",
-      "source": "lib",
-      "scraper": "SHUFERSAL",
+      "source": "shufersal",
       "store_id": 141,
       "local": true
     },

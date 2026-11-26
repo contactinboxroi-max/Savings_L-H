@@ -1,16 +1,17 @@
-"""Download today's full price file for every store in config.json.
+"""Download today's full price and promotion files for every store in config.json.
 
-Two sources:
-  cerberus - url.publishedprices.co.il over HTTPS (Rami Levy, Stop Market, Osher Ad,
-             Yohananof, Tiv Taam...). The il-supermarket-scraper library reaches this
-             portal over FTP, which many networks block, so we use the web login instead.
-  lib      - any other chain through il-supermarket-scraper (Shufersal, King Store...).
+Sources (all plain HTTPS, only `requests` needed):
+  cerberus  - url.publishedprices.co.il (Rami Levy, Stop Market, Osher Ad, Yohananof,
+              Tiv Taam...). The il-supermarket-scraper library reaches this portal over
+              FTP, which many networks block, so we use the web login instead.
+  shufersal - prices.shufersal.co.il
+  lib       - optional fallback for any other chain through il-supermarket-scraper
+              (pip install il-supermarket-scraper; its API changes between versions).
 
 usage: python grocery/fetch_prices.py [--only KEY ...]
 Files land in grocery/raw/<store key>/ (git-ignored).
 """
 import argparse
-import asyncio
 import gzip
 import json
 import os
@@ -23,9 +24,21 @@ import requests
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(HERE, "raw")
 CERBERUS = "https://url.publishedprices.co.il"
+SHUFERSAL = "https://prices.shufersal.co.il/FileObject/UpdateCategory"
+SHUFERSAL_CAT = {"PriceFull": 2, "PromoFull": 4}
+KINDS = ("PriceFull", "PromoFull")
 
 
-def fetch_cerberus(user, store_id, out_dir, kind="PriceFull"):
+def _save(out_dir, name, data):
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
+    path = os.path.join(out_dir, re.sub(r"\.(gz|xml)$", "", name) + ".xml")
+    with open(path, "wb") as fh:
+        fh.write(data)
+    return path
+
+
+def fetch_cerberus(user, store_id, out_dir, kind):
     s = requests.Session()
     token = lambda html: re.search(r'name="csrftoken" content="([^"]+)"', html).group(1)
     page = s.get(CERBERUS + "/login", timeout=30)
@@ -40,28 +53,31 @@ def fetch_cerberus(user, store_id, out_dir, kind="PriceFull"):
     if not names:
         raise RuntimeError(f"no {kind} file for {user} store {store_id}")
     name = names[-1]  # newest
-    data = s.get(CERBERUS + "/file/d/" + name, timeout=180).content
-    if data[:2] == b"\x1f\x8b":
-        data = gzip.decompress(data)
-    path = os.path.join(out_dir, re.sub(r"\.(gz|xml)$", "", name) + ".xml")
-    with open(path, "wb") as fh:
-        fh.write(data)
-    return path
+    return _save(out_dir, name, s.get(CERBERUS + "/file/d/" + name, timeout=180).content)
 
 
-LIB_TYPES = {"PriceFull": "PRICE_FULL_FILE", "PromoFull": "PROMO_FULL_FILE"}
+def fetch_shufersal(store_id, out_dir, kind):
+    html = requests.get(SHUFERSAL, params={"catID": SHUFERSAL_CAT[kind], "storeId": store_id}, timeout=60).text
+    links = [l.replace("&amp;", "&") for l in re.findall(r'href="(https://[^"]+)"', html) if kind in l]
+    if not links:
+        raise RuntimeError(f"no {kind} file for Shufersal store {store_id}")
+    fname = lambda l: re.search(rf"{kind}[^/?]+", l).group(0)
+    url = max(links, key=fname)  # names end in -YYYYMMDD-HHMMSS, so the max is the newest
+    name = fname(url)
+    return _save(out_dir, name, requests.get(url, timeout=180).content)
 
 
-def fetch_lib(scraper, store_id, out_dir, kind="PriceFull"):
+def fetch_lib(scraper, store_id, out_dir, kind):
+    import asyncio
     from il_supermarket_scarper.scrappers_factory import ScraperFactory
     from il_supermarket_scarper.utils.file_output import DiskFileOutput
 
+    types = {"PriceFull": "PRICE_FULL_FILE", "PromoFull": "PROMO_FULL_FILE"}
+
     async def run():
         s = ScraperFactory[scraper].value(file_output=DiskFileOutput(out_dir))
-        got = []
-        async for r in s.scrape(limit=1, files_types=[LIB_TYPES[kind]], store_id=store_id):
-            got.append(getattr(r, "file_name", str(r)))
-        return got
+        return [getattr(r, "file_name", str(r))
+                async for r in s.scrape(limit=1, files_types=[types[kind]], store_id=store_id)]
 
     got = asyncio.run(run())
     if not got:
@@ -81,10 +97,12 @@ def main():
         out = os.path.join(RAW, st["key"])
         shutil.rmtree(out, ignore_errors=True)
         os.makedirs(out)
-        for kind in ("PriceFull", "PromoFull"):
+        for kind in KINDS:
             try:
                 if st["source"] == "cerberus":
                     f = fetch_cerberus(st["user"], st["store_id"], out, kind)
+                elif st["source"] == "shufersal":
+                    f = fetch_shufersal(st["store_id"], out, kind)
                 else:
                     f = fetch_lib(st["scraper"], st["store_id"], out, kind)
                 print(f"OK   {st['label']} {kind}: {os.path.basename(f)}")
